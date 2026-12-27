@@ -1,6 +1,6 @@
 // Keeps the whole page on the phone so it opens without internet.
 // Change VERSION whenever a file in this folder changes.
-const VERSION = 'check-3';
+const VERSION = 'check-4';
 const FILES = ['./', 'index.html', 'check.js', 'test.m4a', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (event) => {

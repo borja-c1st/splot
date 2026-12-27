@@ -69,10 +69,20 @@ function checkHome() {
   setState('home', installed ? 'ok' : 'wait', installed ? 'Yes' : 'Not yet');
   $('home-text').textContent = installed
     ? 'You opened it from the Home Screen icon.'
-    : 'In Safari, tap Share, then “Add to Home Screen”. Open it from the new icon and do the rest there.';
+    : 'In Safari, tap Share (it may be inside the page menu), then “Add to Home Screen”. Make sure “Open as Web App” is on. Open it from the new icon and do the rest there.';
 }
 
 // --- 2. Offline ---
+// Asks for the one file that is never saved on the phone. A timeout counts as online, so slow internet can't pass for none.
+async function noInternet() {
+  if (!navigator.onLine) return true;
+  try {
+    await fetch('sw.js', { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+    return false;
+  } catch (err) {
+    return err.name === 'TypeError';
+  }
+}
 async function checkOffline() {
   if (!('serviceWorker' in navigator)) {
     setState('offline', 'bad', 'Not supported');
@@ -82,10 +92,10 @@ async function checkOffline() {
   try {
     await navigator.serviceWorker.register('sw.js');
     await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('it took too long. Close the app and open it again')), 20000))]);
-    if (!navigator.onLine) await saveStore({ openedOffline: new Date().toISOString() });
+    if (await noInternet()) await saveStore({ openedOffline: new Date().toISOString() });
     if (store.openedOffline) {
       setState('offline', 'ok', 'Yes');
-      $('offline-text').textContent = 'It opened with no internet.';
+      $('offline-text').textContent = 'It opened with no internet.' + (store.playOffline ? '' : ' While still in flight mode, play the sound below.');
     } else {
       setState('offline', 'wait', 'Ready to test');
       $('offline-text').textContent = 'Turn on flight mode with Wi-Fi off, close this app fully, and open it again from the icon.';
@@ -166,12 +176,21 @@ document.addEventListener('click', async (e) => {
   const answer = e.target.dataset?.answer;
   if (!answer) return;
   const [key, value] = answer.split(':');
-  await saveStore({ [key]: value });
-  showAnswer(key, value);
   $(key + '-ask').hidden = true;
+  const patch = { [key]: value };
+  // The app depends most on sound without internet, so that answer is also kept apart.
+  if (key === 'play' && await noInternet()) patch.playOffline = value;
+  await saveStore(patch);
+  showAnswer(key);
 });
-function showAnswer(key, value) {
-  if (value) setState(key, value === 'yes' ? 'ok' : 'bad', value === 'yes' ? 'Yes' : 'Not heard');
+function showAnswer(key) {
+  const value = store[key];
+  if (!value) return;
+  if (value === 'no') setState(key, 'bad', 'Not heard');
+  else if (key !== 'play') setState(key, 'ok', 'Yes');
+  else if (store.playOffline === 'yes') setState('play', 'ok', 'Yes, offline too');
+  else if (store.playOffline === 'no') setState('play', 'bad', 'Not offline');
+  else setState('play', 'wait', 'Yes, now try offline');
 }
 
 // --- 5. Backup ---
@@ -260,8 +279,8 @@ function checkVoice() {
     $('memory-text').textContent = `This browser won’t save data here: ${err.message}`;
   }
   checkHome();
-  showAnswer('play', store.play);
-  showAnswer('record', store.record);
+  showAnswer('play');
+  showAnswer('record');
   showBackup();
   checkVoice();
   renderSummary();
