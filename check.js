@@ -1,0 +1,270 @@
+// One-page check of what the real app will need from the iPhone.
+// Everything stays on the phone: nothing is sent anywhere.
+const $ = (id) => document.getElementById(id);
+const results = {};
+let store = {};
+
+const LABELS = {
+  home: 'Home Screen', offline: 'Without internet', play: 'Plays sound', record: 'Records voice',
+  backup: 'Backup', memory: 'Remembers', voice: 'Polish voice',
+};
+
+function setState(key, kind, text) {
+  results[key] = { kind, text };
+  const el = $('s-' + key);
+  el.textContent = text;
+  el.className = 'state' + (kind === 'ok' ? ' ok' : kind === 'bad' ? ' bad' : '');
+  renderSummary();
+}
+
+function renderSummary() {
+  const lines = Object.keys(LABELS).map((k) => {
+    const r = results[k];
+    const mark = !r ? '•' : r.kind === 'ok' ? '✓' : r.kind === 'bad' ? '✗' : '•';
+    return `${mark} ${LABELS[k]}: ${r ? r.text : 'to do'}`;
+  });
+  if (store.recordType) lines.push(`Recording format: ${store.recordType}`);
+  // The iOS version is left out on purpose: Safari no longer reports it reliably.
+  lines.push(`${/iPhone/.test(navigator.userAgent) ? 'iPhone' : 'Not an iPhone'}, ${new Date().toLocaleString('en-GB')}`);
+  $('summary').textContent = lines.join('\n');
+}
+
+// --- Saved data (IndexedDB, the same storage the real app will use) ---
+function openDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('polish-check', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('kv');
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+let dbPromise;
+const db = () => (dbPromise ??= openDb());
+async function read(key) {
+  const d = await db();
+  return new Promise((resolve, reject) => {
+    const req = d.transaction('kv').objectStore('kv').get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function write(key, value) {
+  const d = await db();
+  return new Promise((resolve, reject) => {
+    const tx = d.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+async function saveStore(patch) {
+  store = { ...store, ...patch };
+  await write('store', store);
+}
+
+// --- 1. Home Screen ---
+function checkHome() {
+  const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  setState('home', installed ? 'ok' : 'wait', installed ? 'Yes' : 'Not yet');
+  $('home-text').textContent = installed
+    ? 'You opened it from the Home Screen icon.'
+    : 'In Safari, tap Share, then “Add to Home Screen”. Open it from the new icon and do the rest there.';
+}
+
+// --- 2. Offline ---
+async function checkOffline() {
+  if (!('serviceWorker' in navigator)) {
+    setState('offline', 'bad', 'Not supported');
+    $('offline-text').textContent = 'This browser can’t keep the app for offline use.';
+    return;
+  }
+  try {
+    await navigator.serviceWorker.register('sw.js');
+    await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('it took too long. Close the app and open it again')), 20000))]);
+    if (!navigator.onLine) await saveStore({ openedOffline: new Date().toISOString() });
+    if (store.openedOffline) {
+      setState('offline', 'ok', 'Yes');
+      $('offline-text').textContent = 'It opened with no internet.';
+    } else {
+      setState('offline', 'wait', 'Ready to test');
+      $('offline-text').textContent = 'Turn on flight mode with Wi-Fi off, close this app fully, and open it again from the icon.';
+    }
+  } catch (err) {
+    setState('offline', 'bad', 'Failed');
+    $('offline-text').textContent = `Couldn’t save the app on this phone: ${err.message}`;
+  }
+}
+
+// --- 3. Play ---
+$('play').addEventListener('click', async () => {
+  try {
+    $('clip').currentTime = 0;
+    await $('clip').play();
+    $('play-ask').hidden = false;
+  } catch (err) {
+    setState('play', 'bad', err.name);
+  }
+});
+
+// --- 4. Record ---
+let replayUrl;
+function playBlob(blob) {
+  if (replayUrl) URL.revokeObjectURL(replayUrl);
+  replayUrl = URL.createObjectURL(blob);
+  return new Audio(replayUrl).play();
+}
+$('record').addEventListener('click', async () => {
+  const button = $('record');
+  let stream;
+  button.disabled = true;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const type = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported(t));
+    const recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+    const chunks = [];
+    recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    const stopped = new Promise((resolve, reject) => { recorder.onstop = resolve; recorder.onerror = (e) => reject(e.error); });
+    recorder.start();
+    $('record-text').textContent = 'Recording. Say something…';
+    await new Promise((r) => setTimeout(r, 3000));
+    recorder.stop();
+    await stopped;
+    const blob = new Blob(chunks, { type: recorder.mimeType });
+    if (!blob.size) throw new Error('The recording was empty');
+    await write('recording', blob);
+    await saveStore({ recordType: recorder.mimeType, recordedOn: new Date().toDateString() });
+    $('record-text').textContent = 'Saved. Playing it back…';
+    $('record-ask').hidden = false;
+    $('replay').hidden = false;
+    renderSummary();
+    stream.getTracks().forEach((t) => t.stop());
+    await playBlob(blob).catch(() => { $('record-text').textContent = 'Saved. Tap “Play saved recording”.'; });
+  } catch (err) {
+    const denied = err.name === 'NotAllowedError';
+    setState('record', 'bad', denied ? 'No permission' : 'Failed');
+    $('record-text').textContent = denied
+      ? 'The microphone was refused. Tap Record again and choose Allow.'
+      : `It didn’t work: ${err.message}`;
+  } finally {
+    stream?.getTracks().forEach((t) => t.stop());
+    button.disabled = false;
+  }
+});
+$('replay').addEventListener('click', async () => {
+  try {
+    await playBlob(await read('recording'));
+    $('record-ask').hidden = false;
+  } catch (err) {
+    setState('record', 'bad', 'Can’t replay');
+    $('record-text').textContent = `The saved recording didn’t play: ${err.message}`;
+  }
+});
+
+// --- Yes / no answers for sound and voice ---
+document.addEventListener('click', async (e) => {
+  const answer = e.target.dataset?.answer;
+  if (!answer) return;
+  const [key, value] = answer.split(':');
+  await saveStore({ [key]: value });
+  showAnswer(key, value);
+  $(key + '-ask').hidden = true;
+});
+function showAnswer(key, value) {
+  if (value) setState(key, value === 'yes' ? 'ok' : 'bad', value === 'yes' ? 'Yes' : 'Not heard');
+}
+
+// --- 5. Backup ---
+$('save').addEventListener('click', async () => {
+  const code = Math.random().toString(36).slice(2, 8);
+  await saveStore({ backupCode: code });
+  const text = JSON.stringify({ app: 'polish-check', code, saved: new Date().toISOString() }, null, 2);
+  const file = new File([text], 'polish-backup.json', { type: 'application/json' });
+  try {
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file] });
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file);
+      a.download = file.name;
+      a.click();
+    }
+    $('backup-text').textContent = 'Now tap Open and pick polish-backup.json.';
+  } catch (err) {
+    if (err.name === 'AbortError') { $('backup-text').textContent = 'Not saved yet.'; return; }
+    setState('backup', 'bad', 'Can’t save');
+    $('backup-text').textContent = `Saving failed: ${err.message}`;
+  }
+});
+$('open').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  let data = null;
+  try { data = JSON.parse(await file.text()); } catch { /* not our file */ }
+  if (data?.app !== 'polish-check') {
+    $('backup-text').textContent = `“${file.name}” isn’t the backup from this page. Pick polish-backup.json.`;
+    return;
+  }
+  const same = data.code === store.backupCode;
+  await saveStore({ backup: same ? 'yes' : 'old' });
+  showBackup();
+});
+function showBackup() {
+  if (store.backup === 'yes') { setState('backup', 'ok', 'Yes'); $('backup-text').textContent = 'Saved and opened again correctly.'; }
+  if (store.backup === 'old') { setState('backup', 'wait', 'Older file'); $('backup-text').textContent = 'That is an earlier backup. Pick the newest one.'; }
+}
+
+// --- 6. Memory ---
+async function checkMemory() {
+  const today = new Date().toDateString();
+  const days = [...new Set([...(store.days ?? []), today])];
+  await saveStore({ days });
+  const kept = await navigator.storage?.persist?.().catch(() => false);
+  const recording = await read('recording');
+  const nextDay = days.length > 1;
+  const olderRecording = recording && store.recordedOn && store.recordedOn !== today;
+  setState('memory', nextDay ? 'ok' : 'wait', nextDay ? `Yes, ${days.length} days` : 'Open it tomorrow');
+  $('memory-text').textContent = (nextDay
+    ? `First opened ${days[0]}.${olderRecording ? ' Your earlier recording is still here. Tap “Play saved recording” above to check it.' : ''}`
+    : 'Open it again tomorrow to see whether everything is still here.')
+    + (kept ? ' The phone agreed to keep the data.' : ' The phone didn’t promise to keep the data, so backups matter.');
+  if (recording) $('replay').hidden = false;
+}
+
+// --- 7. Polish voice ---
+function checkVoice() {
+  const synth = window.speechSynthesis;
+  if (!synth) { setState('voice', 'wait', 'None'); return; }
+  const update = () => {
+    const polish = synth.getVoices().filter((v) => /^pl/i.test(v.lang));
+    setState('voice', polish.length ? 'ok' : 'wait', polish.length ? polish.map((v) => v.name).slice(0, 2).join(', ') : 'None found');
+    $('speak').disabled = !polish.length;
+    $('speak').onclick = () => {
+      const u = new SpeechSynthesisUtterance('Dzień dobry. Poproszę małą kawę.');
+      u.lang = 'pl-PL';
+      u.voice = polish[0];
+      synth.cancel();
+      synth.speak(u);
+    };
+  };
+  update();
+  synth.addEventListener?.('voiceschanged', update);
+}
+
+(async () => {
+  try {
+    store = (await read('store')) ?? {};
+  } catch (err) {
+    setState('memory', 'bad', 'No storage');
+    $('memory-text').textContent = `This browser won’t save data here: ${err.message}`;
+  }
+  checkHome();
+  showAnswer('play', store.play);
+  showAnswer('record', store.record);
+  showBackup();
+  checkVoice();
+  renderSummary();
+  if (!results.memory) await checkMemory();
+  await checkOffline();
+})();
