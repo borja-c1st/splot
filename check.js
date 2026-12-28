@@ -24,6 +24,7 @@ function renderSummary() {
     return `${mark} ${LABELS[k]}: ${r ? r.text : 'to do'}`;
   });
   if (store.recordType) lines.push(`Recording format: ${store.recordType}`);
+  if (store.voiceReport) lines.push(`What the phone says about the voice: ${store.voiceReport}`);
   // The iOS version is left out on purpose: Safari no longer reports it reliably.
   lines.push(`${/iPhone/.test(navigator.userAgent) ? 'iPhone' : 'Not an iPhone'}, ${new Date().toLocaleString('en-GB')}`);
   $('summary').textContent = lines.join('\n');
@@ -128,6 +129,9 @@ $('record').addEventListener('click', async () => {
   const button = $('record');
   let stream;
   button.disabled = true;
+  // Set to playback only, an iPhone refuses the microphone. And on iOS 27 its own voice can mute a recording.
+  if (window.speechSynthesis?.speaking) window.speechSynthesis.cancel();
+  soundAs('auto');
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     const type = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported(t));
@@ -184,6 +188,7 @@ document.addEventListener('click', async (e) => {
   showAnswer(key);
 });
 function showAnswer(key) {
+  if (key === 'voice') return showVoice();
   const value = store[key];
   if (!value) return;
   if (value === 'no') setState(key, 'bad', 'Not heard');
@@ -252,24 +257,47 @@ async function checkMemory() {
 }
 
 // --- 7. Polish voice ---
+// In silent mode an iPhone mutes its own voice, though not recordings, and the page can't tell. Playing a moment of silence as
+// a recording, in the same tap, has made the voice audible on a real iPhone. The answer shows whether it does on this one.
+const soundAs = (type) => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { /* stays as it was */ } };
+const wav = atob('UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACA' + 'gICA'.repeat(133));   // 0.05 s of silence
+const silence = new Audio(URL.createObjectURL(new Blob([Uint8Array.from(wav, (c) => c.charCodeAt(0))], { type: 'audio/wav' })));
+let polish, saying;
 function checkVoice() {
   const synth = window.speechSynthesis;
-  if (!synth) { setState('voice', 'wait', 'None'); return; }
-  const update = () => {
-    const polish = synth.getVoices().filter((v) => /^pl/i.test(v.lang));
-    setState('voice', polish.length ? 'ok' : 'wait', polish.length ? polish.map((v) => v.name).slice(0, 2).join(', ') : 'None found');
-    $('speak').disabled = !polish.length;
-    $('speak').onclick = () => {
-      const u = new SpeechSynthesisUtterance('Dzień dobry. Poproszę małą kawę.');
-      u.lang = 'pl-PL';
-      u.voice = polish[0];
-      synth.cancel();
-      synth.speak(u);
-    };
-  };
+  const update = () => { polish = synth?.getVoices().find((v) => /^pl\b/i.test(v.lang)); $('speak').disabled = !polish; showVoice(); };
   update();
-  synth.addEventListener?.('voiceschanged', update);
+  synth?.addEventListener?.('voiceschanged', update);
 }
+function showVoice() {
+  if (!polish) return setState('voice', 'wait', 'None found');
+  const [kind, text] = { yes: ['ok', 'heard'], no: ['bad', 'not heard'] }[store.voice] ?? ['wait', 'not tried yet'];
+  setState('voice', kind, `${polish.name}, ${text}`);
+  $('voice-text').textContent = store.voice === 'no'
+    ? 'Turn silent mode off and tap “Hear it” again. On newer iPhones it’s in Settings, under Sounds & Haptics. On older ones it’s the switch above the volume buttons.' : '';
+}
+$('speak').addEventListener('click', () => {
+  const synth = window.speechSynthesis, busy = synth.speaking || synth.pending;
+  soundAs('playback');
+  silence.play().catch(() => {});
+  $('voice-ask').hidden = false;
+  saying = null;
+  const say = () => {
+    const u = saying = new SpeechSynthesisUtterance('Dzień dobry. Poproszę małą kawę.');
+    const report = (text) => { if (saying === u) saveStore({ voiceReport: text }).then(renderSummary); };
+    let begun = 0;
+    u.lang = 'pl-PL';
+    u.voice = polish;
+    u.onstart = () => { begun = Date.now(); report('it started'); };
+    u.onend = () => { report(`it spoke for ${((Date.now() - begun) / 1000).toFixed(1)} s`); if (saying === u) soundAs('auto'); };
+    u.onerror = (e) => report(`it failed (${e.error})`);
+    setTimeout(() => { if (!begun) report('it never started'); }, 5000);
+    synth.speak(u);
+  };
+  if (!busy) return say();
+  synth.cancel();
+  setTimeout(say, 150);   // some iPhones drop whatever comes right after a cancel
+});
 
 (async () => {
   try {

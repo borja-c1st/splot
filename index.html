@@ -82,8 +82,10 @@
 
   <section>
     <h2>7. Polish voice on this phone <span class="state" id="s-voice">…</span></h2>
-    <p class="hint">Good to know, but the app won’t depend on it.</p>
+    <p class="hint">Good to know, but the app won’t depend on it. If you hear nothing, turn silent mode off and tap again.</p>
     <div class="row"><button id="speak" disabled>Hear it</button></div>
+    <p id="voice-text" role="status"></p>
+    <div class="row" id="voice-ask" hidden><button data-answer="voice:yes">I heard it</button><button data-answer="voice:no">Nothing</button></div>
   </section>
 
   <section>

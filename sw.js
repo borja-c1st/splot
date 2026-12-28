@@ -1,6 +1,6 @@
 // Keeps the whole page on the phone so it opens without internet.
 // Change VERSION whenever a file in this folder changes.
-const VERSION = 'check-4';
+const VERSION = 'check-5';
 const FILES = ['./', 'index.html', 'check.js', 'test.m4a', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -12,11 +12,13 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((names) => Promise.all(names.filter((n) => n.startsWith('check-') && n !== VERSION).map((n) => caches.delete(n))))
-      .then(() => self.clients.claim()),
-  );
+  event.waitUntil((async () => {
+    const old = (await caches.keys()).filter((n) => n.startsWith('check-') && n !== VERSION);
+    await Promise.all(old.map((n) => caches.delete(n)));
+    await self.clients.claim();
+    // Shows a new version at once instead of at the next opening
+    if (old.length) for (const page of await self.clients.matchAll({ type: 'window' })) page.navigate(page.url).catch(() => {});
+  })());
 });
 
 // iPhones ask for audio in pieces (Range requests), which a saved copy has to answer itself.
