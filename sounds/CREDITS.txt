@@ -1,0 +1,369 @@
+Word recordings in sounds.json, from Wikimedia Commons.
+Changes made to all of them: silence trimmed, hum below 80 Hz taken out, volume evened out, converted to AAC.
+Clips under a ShareAlike licence keep that licence here.
+
+CC BY 2.5: https://creativecommons.org/licenses/by/2.5/
+CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
+CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+CC0: https://creativecommons.org/publicdomain/zero/1.0/
+Public domain: no conditions
+
+koza
+  Pl-koza.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-koza.ogg
+
+kosa
+  Pl-kosa.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-kosa.ogg
+
+zwój
+  LL-Q809 (pol)-Olaf-zwój.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-zw%C3%B3j.wav
+
+swój
+  LL-Q809 (pol)-Olaf-swój.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-sw%C3%B3j.wav
+
+zad
+  LL-Q809 (pol)-Olaf-zad.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-zad.wav
+
+sad
+  Pl-sad.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-sad.ogg
+
+sad
+  LL-Q809 (pol)-Gower-sad.wav
+  by Gower, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Gower-sad.wav
+
+zen
+  LL-Q809 (pol)-Olaf-zen.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-zen.wav
+
+sen
+  Pl-sen.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-sen.ogg
+
+Zofia
+  Pl-Zofia.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-Zofia.ogg
+
+Sofia
+  Pl-Sofia.ogg
+  by Wyksztalcioch, Public domain
+  https://commons.wikimedia.org/wiki/File:Pl-Sofia.ogg
+
+woli
+  LL-Q809 (pol)-Olaf-woli.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-woli.wav
+
+boli
+  LL-Q809 (pol)-Olaf-boli.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-boli.wav
+
+wrak
+  Pl-wrak.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-wrak.ogg
+
+brak
+  Pl-brak.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-brak.ogg
+
+Wanda
+  Pl-Wanda.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-Wanda.ogg
+
+banda
+  Pl-banda.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-banda.ogg
+
+wuj
+  Pl-wuj.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-wuj.ogg
+
+bój
+  Pl-bój.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-b%C3%B3j.ogg
+
+wierny
+  Pl-wierny.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-wierny.ogg
+
+bierny
+  Pl-bierny.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-bierny.ogg
+
+wasza
+  LL-Q809 (pol)-Olaf-wasza.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-wasza.wav
+
+basza
+  LL-Q809 (pol)-Olaf-basza.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-basza.wav
+
+wić
+  Pl-wić.ogg
+  by Wyksztalcioch, Public domain
+  https://commons.wikimedia.org/wiki/File:Pl-wi%C4%87.ogg
+
+bić
+  Pl-bić.ogg
+  by Wyksztalcioch, Public domain
+  https://commons.wikimedia.org/wiki/File:Pl-bi%C4%87.ogg
+
+my
+  LL-Q809 (pol)-Olaf-my.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-my.wav
+
+mi
+  LL-Q809 (pol)-Olaf-mi.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-mi.wav
+
+pysk
+  Pl-pysk.ogg
+  by Wyksztalcioch, Public domain
+  https://commons.wikimedia.org/wiki/File:Pl-pysk.ogg
+
+pisk
+  Pl-pisk.ogg
+  by Wyksztalcioch, Public domain
+  https://commons.wikimedia.org/wiki/File:Pl-pisk.ogg
+
+wydać
+  Pl-wydać.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-wyda%C4%87.ogg
+
+widać
+  Pl-widać.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-wida%C4%87.ogg
+
+wyć
+  Pl-wyć.ogg
+  by Wyksztalcioch, Public domain
+  https://commons.wikimedia.org/wiki/File:Pl-wy%C4%87.ogg
+
+byt
+  Pl-byt.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-byt.ogg
+
+bit
+  Pl-bit.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-bit.ogg
+
+pyza
+  LL-Q809 (pol)-Olaf-pyza.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-pyza.wav
+
+Piza
+  LL-Q809 (pol)-Olaf-Piza.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-Piza.wav
+
+kasza
+  Pl-kasza.ogg
+  by Derbeth, CC BY 2.5
+  https://commons.wikimedia.org/wiki/File:Pl-kasza.ogg
+
+Kasia
+  Pl-Kasia.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-Kasia.ogg
+
+szatka
+  LL-Q809 (pol)-Olaf-szatka.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-szatka.wav
+
+siatka
+  Pl-siatka.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-siatka.ogg
+
+szew
+  Pl-szew.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-szew.ogg
+
+siew
+  LL-Q809 (pol)-Olaf-siew.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-siew.wav
+
+szczek
+  LL-Q809 (pol)-Olaf-szczek.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-szczek.wav
+
+ściek
+  LL-Q809 (pol)-Olaf-ściek.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-%C5%9Bciek.wav
+
+szczekać
+  Pl-szczekać.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-szczeka%C4%87.ogg
+
+ściekać
+  LL-Q809 (pol)-Olaf-ściekać.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-%C5%9Bcieka%C4%87.wav
+
+szyna
+  LL-Q809 (pol)-Olaf-szyna.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-szyna.wav
+
+sina
+  LL-Q809 (pol)-Olaf-sina.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-sina.wav
+
+Basia
+  Pl-Basia.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-Basia.ogg
+
+czy
+  Pl-czy.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-czy.ogg
+
+czy
+  LL-Q809 (pol)-Olaf-czy.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-czy.wav
+
+ci
+  Pl-ci.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-ci.ogg
+
+ci
+  LL-Q809 (pol)-Olaf-ci.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-ci.wav
+
+działacz
+  Pl-działacz.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-dzia%C5%82acz.ogg
+
+działać
+  Pl-działać.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-dzia%C5%82a%C4%87.ogg
+
+biegacz
+  Pl-biegacz.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-biegacz.ogg
+
+biegać
+  Pl-biegać.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-biega%C4%87.ogg
+
+badacz
+  Pl-badacz.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-badacz.ogg
+
+badać
+  Pl-badać.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-bada%C4%87.ogg
+
+tkacz
+  LL-Q809 (pol)-Olaf-tkacz.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-tkacz.wav
+
+tkać
+  LL-Q809 (pol)-Olaf-tkać.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-tka%C4%87.wav
+
+spawacz
+  LL-Q809 (pol)-Olaf-spawacz.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-spawacz.wav
+
+spawać
+  LL-Q809 (pol)-Olaf-spawać.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-spawa%C4%87.wav
+
+burza
+  Pl-burza.ogg
+  by Derbeth, CC BY 2.5
+  https://commons.wikimedia.org/wiki/File:Pl-burza.ogg
+
+burza
+  LL-Q809 (pol)-Olaf-burza.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-burza.wav
+
+buzia
+  Pl-buzia.ogg
+  by Equadus, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Pl-buzia.ogg
+
+żarno
+  LL-Q809 (pol)-Nostrix-żarno.wav
+  by Nostrix, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Nostrix-%C5%BCarno.wav
+
+ziarno
+  Pl-ziarno.ogg
+  by Wyksztalcioch, Public domain
+  https://commons.wikimedia.org/wiki/File:Pl-ziarno.ogg
+
+róża
+  LL-Q809 (pol)-Jest Spoczko-róża.wav
+  by Jest Spoczko, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Jest_Spoczko-r%C3%B3%C5%BCa.wav
+
+Rózia
+  LL-Q809 (pol)-Jest Spoczko-Rózia.wav
+  by Jest Spoczko, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Jest_Spoczko-R%C3%B3zia.wav
+
+barze
+  LL-Q809 (pol)-KaMan-barze.wav
+  by KaMan, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-KaMan-barze.wav
+
+bazie
+  LL-Q809 (pol)-Olaf-bazie.wav
+  by Olaf, CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q809_(pol)-Olaf-bazie.wav
