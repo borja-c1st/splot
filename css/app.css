@@ -1,0 +1,383 @@
+/* What the app needs on top of the design in splot.css: a real phone instead of a drawn one. */
+
+/* The iPhone already leaves room for its status bar above the app */
+:root {
+  --top-inset: 12px;
+}
+
+html,
+body {
+  background: var(--page);
+}
+
+body {
+  min-block-size: 100dvh;
+  overscroll-behavior-y: none;
+}
+
+.phone {
+  --radius-device: 0px;
+
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: 480px;
+  min-block-size: var(--view-height, 100dvh);
+  margin-inline: auto;
+  color: var(--text);
+  background: var(--page);
+}
+
+/* Room for the home bar, which the design draws as part of the phone */
+.phone > .screen:last-child {
+  padding-block-end: max(var(--s4), env(safe-area-inset-bottom, 0px));
+}
+
+/* The tabs stay in reach when a list is longer than the phone */
+.bottom-nav {
+  position: sticky;
+  z-index: 1;
+  inset-block-end: 0;
+  margin-inline: 0;
+  padding: 0 var(--inset) max(var(--s1), calc(env(safe-area-inset-bottom, 0px) - var(--s2)));
+  background: var(--page);
+}
+
+.phone > .screen:has(+ .bottom-nav) {
+  padding-block-end: var(--s4);
+}
+
+/* The heading that takes the focus after each change of screen is not a control */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* A long phrase takes a smaller size instead of pushing the buttons out */
+.phrase-focus__word--long {
+  font-size: min(var(--font-prompt), 12.4cqi);
+}
+
+.phrase-focus__word--longer {
+  font-size: min(var(--font-exercise), 10.6cqi);
+}
+
+.title--small {
+  font-size: min(var(--font-exercise), 10.6cqi);
+}
+
+/* ─── Making room, one step at a time (js/fit.js) ───
+   First the air, then the picture, then the size of the letters. Buttons stay 48 points high or more. */
+
+[data-tight~="1"] {
+  --wide-ratio: 5 / 2;
+}
+
+/* A lower strip shows the whole drawing smaller, on its own background, instead of cutting it */
+.picture--wide {
+  background-color: var(--scene-ground);
+}
+
+.picture[src$="tangle.webp"] {
+  --scene-ground: #0119c5;
+}
+
+.picture[src$="home.webp"] {
+  --scene-ground: #636edf;
+}
+
+.picture[src$="cafe.webp"] {
+  --scene-ground: #fcca03;
+}
+
+.picture[src$="shop.webp"] {
+  --scene-ground: #8ef2b1;
+}
+
+.picture[src$="parcel.webp"] {
+  --scene-ground: #fc6f78;
+}
+
+.picture[src$="bus.webp"] {
+  --scene-ground: #5fd6fc;
+}
+
+[data-tight~="1"] .picture--wide {
+  padding-inline: 12%;
+}
+
+[data-tight~="2"] .picture--wide {
+  padding-inline: 22%;
+}
+
+[data-tight~="1"] .screen-heading {
+  margin-block-start: var(--s4);
+}
+
+[data-tight~="1"] :is(.dialogue, .recall-answer, .ending-stage, .phrase-focus, .finish-intro, .sound-stage) {
+  gap: var(--s4);
+  padding-block: var(--s4);
+}
+
+[data-tight~="1"] :is(.recall-intro, .actions, .self-grade) {
+  padding-block-start: var(--s3);
+}
+
+[data-tight~="1"] .listening-stage {
+  gap: var(--s4);
+  padding-block: var(--s3);
+}
+
+[data-tight~="1"] .sign-stage {
+  padding-block: var(--s4);
+}
+
+[data-tight~="1"] .today-title {
+  margin-block: var(--s2) var(--s3);
+}
+
+[data-tight~="2"] {
+  --wide-ratio: 10 / 3;
+  --button-height: 56px;
+  --grade-height: 78px;
+  --choice-height: 112px;
+  --sign-wire: 44px;
+}
+
+[data-tight~="2"] .button--primary {
+  padding-block: var(--s3);
+}
+
+[data-tight~="2"] .bubble {
+  gap: var(--s2);
+  padding-block: var(--s3);
+}
+
+[data-tight~="2"] :is(.dialogue, .recall-answer, .ending-stage, .phrase-focus, .finish-intro, .sound-stage) {
+  gap: var(--s3);
+  padding-block: var(--s3);
+}
+
+[data-tight~="2"] .self-grade {
+  gap: var(--s2);
+}
+
+[data-tight~="2"] .actions:not(.actions--compact) {
+  gap: var(--s2);
+}
+
+[data-tight~="2"] .agenda {
+  margin-block-start: var(--s3);
+  padding-block-start: var(--s2);
+}
+
+[data-tight~="2"] .listening-stage {
+  --ribbon-room: 22dvh;
+}
+
+[data-tight~="2"] .ribbon {
+  max-block-size: var(--ribbon-room);
+}
+
+[data-tight~="2"] .shop-sign__board {
+  padding-block: var(--s6);
+}
+
+[data-tight~="3"] {
+  --font-hero: 3.375rem;
+  --font-heading: 2.75rem;
+  --font-prompt: 2.25rem;
+  --font-exercise: 2rem;
+  --font-section: 1.5625rem;
+  --play-size: 68px;
+}
+
+[data-tight~="3"] .listening-stage {
+  --ribbon-room: 18dvh;
+}
+
+[data-tight~="3"] .agenda {
+  gap: 0;
+}
+
+[data-tight~="3"] .phrase-focus .button {
+  min-block-size: var(--touch);
+}
+
+/* Then a low strip and some of the reading size, so that the main button stays in sight */
+[data-tight~="4"] {
+  --wide-ratio: 9 / 2;
+  --font-heading: 2.375rem;
+  --font-hero: 2.75rem;
+  --font-prompt: 2rem;
+  --font-exercise: 1.75rem;
+  --font-dialogue: 1.5rem;
+  --font-subhead: 1.25rem;
+  --font-lead: 1.0625rem;
+  --key-height: 48px;
+}
+
+[data-tight~="4"] .picture--wide {
+  padding-inline: 32%;
+}
+
+[data-tight~="4"] .listening-stage {
+  --ribbon-room: 13dvh;
+}
+
+/* The last step gives up the picture */
+[data-tight~="5"] .picture--wide {
+  display: none;
+}
+
+/* While the iPhone keyboard is open, the screen ends where the keyboard starts, and the heading makes room */
+/* The keys and the button stay where they are when a hint comes in */
+.phone .typing-screen {
+  --key-height: var(--touch);
+
+  padding-block-start: var(--s1);
+}
+
+.ending-screen.typing-screen > .screen-heading {
+  display: none;
+}
+
+.phone .typing-screen .ending-stage {
+  gap: var(--s2);
+  padding-block: var(--s2);
+}
+
+.phone .typing-screen .actions {
+  gap: var(--s2);
+  padding-block: 0 var(--s2);
+}
+
+.phone .typing-screen .button--primary {
+  min-block-size: var(--touch);
+  padding-block: var(--s2);
+}
+
+.phone .typing-screen .letter-tray {
+  padding-block-start: var(--s1);
+}
+
+/* A sentence that goes on after the gap needs smaller letters to stay on one line */
+.typing-screen .sentence--on {
+  font-size: min(var(--font-lead), 5.4cqi);
+}
+
+.typing-screen .sentence--on .sentence__blank {
+  flex-basis: 6em;
+}
+
+.typing-screen .session-bar {
+  padding-block-end: var(--s1);
+}
+
+.typing-screen .feedback {
+  gap: var(--s1);
+  padding: var(--s2) var(--s3);
+}
+
+.typing-screen .feedback__title {
+  font-size: var(--font-lead);
+}
+
+.typing-screen .feedback__text {
+  font-size: var(--font-label);
+}
+
+.phone > .typing-screen:last-child {
+  padding-block-end: 0;
+}
+
+/* A note keeps its question. What to write has been read by then. */
+.capture-screen.typing-screen .finish-header {
+  padding-block-end: var(--s1);
+}
+
+.capture-screen.typing-screen .screen-heading {
+  margin-block-start: var(--s3);
+  font-size: var(--font-section);
+}
+
+.capture-screen.typing-screen .journal {
+  gap: 0;
+  padding-block: var(--s3) var(--s2);
+}
+
+.capture-screen.typing-screen .journal textarea {
+  min-block-size: 5lh;
+}
+
+.capture-screen.typing-screen .journal .quiet {
+  display: none;
+}
+
+/* The notice stands above the page, not in it. At the top, because the way forward is at the bottom. */
+.notice {
+  position: fixed;
+  inset-block: calc(var(--top-inset) + env(safe-area-inset-top, 0px)) auto;
+  max-inline-size: calc(480px - 2 * var(--inset));
+  margin-inline: auto;
+}
+
+/* This one belongs to the settings above it, and stays */
+.notice--inline {
+  position: static;
+  max-inline-size: none;
+  margin: 0;
+  box-shadow: none;
+  animation: none;
+}
+
+/* Recording */
+.is-away {
+  visibility: hidden;
+}
+
+.record-clock {
+  font-variant-numeric: tabular-nums;
+}
+
+.recorder-note {
+  text-wrap: balance;
+  padding-block: var(--s2);
+  color: var(--quiet);
+  font-size: var(--font-body);
+  line-height: var(--leading-body);
+  text-align: center;
+}
+
+/* Lines nobody who speaks Polish has checked yet: to look at, never to learn */
+.phrase-section--unchecked .phrase-pair dt {
+  color: var(--quiet);
+}
+
+/* The key is long, so it can be shown while typing it */
+.key-row {
+  position: relative;
+}
+
+.key-row .text-field {
+  padding-inline-end: 84px;
+}
+
+.key-row__show {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--s2);
+  min-inline-size: 64px;
+  color: var(--action);
+  font-size: var(--font-label);
+  font-weight: var(--weight-bold);
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: var(--s1);
+}
+
+[hidden] {
+  display: none !important;
+}
