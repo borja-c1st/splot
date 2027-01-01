@@ -48,6 +48,8 @@ function draw(html) {
   sound.stop();
   shownAt = performance.now();
   if (state.here !== 'step') state.step = null;   // whatever still waits for that exercise is too late
+  // From one word of the drill to the next. After an answer only if it's on already: switching it on can hold up the page, and "Seguir" with it
+  if (state.step?.do === 'sound' && (state.step.phase === 'ask' || sound.staysOn())) sound.stayOn(); else sound.mayGoOff();
   root.innerHTML = html;
   // A message belongs to the screen it came up on, unless it has only just appeared
   if (shownAt - noticeAt > 500) clearNotices();
@@ -169,6 +171,7 @@ function beginStep() {
   // `sound` is settled now: a voice that turns up later must not count something read as something heard
   state.step = { ...s, ...(s.do === 'sound' && { pair: state.sounds.look(s) }), it, phase: 'ask', begun: Date.now(), sound: Boolean(it && canHear(it)), clip: any(clips), answer: any(answers), mic: canRecord() ? 'ready' : null, mine: null, tried: null, typed: '', left: document.hidden ? Date.now() : null };
   drawStep();
+  sound.waits.length = 0;   // those were from the exercise before
 }
 
 function drawStep() {
@@ -190,11 +193,13 @@ function drawStep() {
 }
 
 async function finishStep(entry) {
-  const { run, step } = state, t = Date.now(), kept = run === state.day;
-  const full = { t, step: step.do, ...(step.item && { item: step.item }), ms: Math.max(0, (step.left ?? t) - step.begun), run: run.id, ...entry };
+  sound.stop();
+  const { run, step } = state, t = Date.now(), kept = run === state.day, waits = [...sound.waits];
+  const full = { t, step: step.do, ...(step.item && { item: step.item }), ms: Math.max(0, (step.left ?? t) - step.begun), run: run.id, ...(waits.length && { waits }), ...entry };
   const next = easeOff({ ...run, at: run.at + 1 }, [...state.log, full]), over = next.at >= next.steps.length;
   const entries = over ? [full, { t, step: 'done', kind: run.kind, run: run.id, situation: run.situation }] : [full];
   if (!(await add(entries, kept ? (over ? null : next) : undefined))) return;   // still here, to try again
+  sound.waits.splice(0, waits.length);
   Object.assign(run, next);
   if (over && state.day === run) state.day = null;
   if (state.run !== run || state.step !== step) { if (state.here === 'today') showToday(); return; }   // the phone slept while saving, and a new day has begun
@@ -214,21 +219,30 @@ function showDone(run) {
 }
 
 // ─── Sound ───
-const complain = (err) => { if (err?.name !== 'AbortError') notify('No se ha podido reproducir.', true); };   // cut short on purpose is not a fault
+const complain = () => notify('No se ha podido reproducir.', true);
 const onProgress = (part) => root.querySelector('.ribbon')?.style.setProperty('--played', part.toFixed(4));
 function playItem(it, { slow = false, clip = recordings(it)[0], failed = complain } = {}) {
   const playing = clip ? sound.playBytes(state.library.clips.get(clip), { slow, onProgress }) : sound.speak(spoken(it), { slow, onProgress });
-  playing.catch((err) => { if (err?.name !== 'AbortError') failed(err); });
+  return playing.catch(failed);
 }
 const playStep = (slow) => {
   const { step } = state;
-  if (step.do === 'sound') return void sound.playBytes(step.pair[step.played].clip, { slow }).catch(complain);
-  playItem(step.it, { slow, clip: step.clip, failed: (err) => {
+  if (step.do === 'sound') return playWords([step.pair[step.played]], { slow });
+  return playItem(step.it, { slow, clip: step.clip, failed: (err) => {
     // Without the sound there is nothing to answer, so the reply turns into text
     if (step.do === 'hear' && state.step === step && step.phase === 'ask' && state.here === 'step') { step.sound = false; drawStep(); }
     complain(err);
   } });
 };
+
+const playWords = (words, options) => sound.playWords(words.map((w) => w.clip), options).catch(complain);
+// From the tap until the sound is over, so that nobody wonders whether the tap counted
+function light(button, playing) {
+  if (!playing) return;
+  for (const other of root.querySelectorAll('[data-sounding]')) delete other.dataset.sounding;   // only one sounds at a time
+  button.dataset.sounding = ''; button.playing = playing;
+  playing.finally(() => { if (button.playing === playing) delete button.dataset.sounding; });
+}
 
 let clock;
 function swapRecorder() {
@@ -382,6 +396,14 @@ function showSettings() {
     voiceName: sound.polishVoice() && (/iPhone/.test(navigator.userAgent) ? 'Usar la voz del iPhone' : 'Usar la voz del dispositivo'),
   }));
 }
+// To find out what goes wrong on a phone that nobody else can see: a picture of this is enough
+let version = '';
+globalThis.caches?.keys().then((names) => { version = names.find((n) => n.startsWith('splot-'))?.slice(6) ?? ''; }).catch(() => {});
+const WAITS = { cut: 'cortado', failed: 'falló' };
+function forFaults() {
+  const last = [...state.log.flatMap((e) => e.waits ?? []), ...sound.waits].slice(-12).map((w) => WAITS[w] ?? w);
+  return { what: `Versión ${version || 'de prueba'}`, licence: last.length ? `Espera antes de los últimos sonidos, en milisegundos: ${last.join(', ')}.` : 'Todavía no ha sonado nada.' };
+}
 function showCredits() {
   state.here = 'credits';
   const people = [...state.library.situations.flatMap((s) => s.credits ?? []), ...(state.sounds?.credits ?? [])];
@@ -389,6 +411,7 @@ function showCredits() {
     ...(people.length ? [{ title: 'Grabaciones', entries: people }] : []),
     { title: 'Tipografías', entries: [{ what: '*Bricolage Grotesque* y *Lato*', licence: 'SIL Open Font License' }] },
     { title: 'Programa', entries: [{ what: 'FSRS-6, de Open Spaced Repetition', licence: 'licencia MIT' }] },
+    { title: 'Para buscar fallos', entries: [forFaults()] },
   ] }));
 }
 async function copyBriefing() {
@@ -425,13 +448,9 @@ const actions = {
   play: () => playStep(false),
   'play-slow': () => playStep(true),
   'play-answer': () => playItem(item(state.step.answer)),
-  'play-mine': () => { sound.playBytes({ blob: state.step.mine }).catch(complain); },
+  'play-mine': () => sound.playBytes({ blob: state.step.mine }).catch(complain),
   'play-line': ({ line }) => playItem(item(line)),
-  'play-both': () => {
-    const { step } = state, [a, b] = step.pair, time = (step.both = {});
-    const second = () => { if (state.step === step && step.both === time && state.here === 'step') sound.playBytes(b.clip).catch(() => {}); };   // unless something else has begun
-    sound.playBytes(a.clip, { onEnd: () => setTimeout(second, 350) }).catch(complain);
-  },
+  'play-both': () => playWords(state.step.pair),
   record: startRecording,
   'record-stop': () => endRecording(),
   letter: ({ letter }) => { const field = root.querySelector('#ending'); field.setRangeText(letter, field.selectionStart, field.selectionEnd, 'end'); },
@@ -481,13 +500,15 @@ async function hold(what) {
   try { await what(); } finally { clearTimeout(limit); open(); }
 }
 function act(name, what) {
-  // A double tap must not answer the next screen as well
-  if (moving || performance.now() - shownAt < 300) return;
+  sound.allow();
+  const listening = name.startsWith('play');
+  // A double tap must not answer the next screen as well. Listening does no harm
+  if (moving || (!listening && performance.now() - Math.max(shownAt, sound.heldUp()) < 300)) return;
   // Some iPhones lose the microphone if they have to play something at the same time
-  if (name.startsWith('play') && (state.step?.mic === 'on' || state.step?.starting)) return notify('Detén la grabación antes de escuchar.', true);
+  if (listening && (state.step?.mic === 'on' || state.step?.starting)) return notify('Detén la grabación antes de escuchar.', true);
   return MOVING.has(name) ? hold(what) : what();
 }
-root.addEventListener('click', (e) => { const button = e.target.closest('[data-do]'); if (button) act(button.dataset.do, () => actions[button.dataset.do]?.(button.dataset, button)); });
+root.addEventListener('click', (e) => { const button = e.target.closest('[data-do]'); if (button) act(button.dataset.do, () => { const going = actions[button.dataset.do]?.(button.dataset, button); if (button.dataset.do.startsWith('play')) light(button, going); return going; }); });
 root.addEventListener('submit', (e) => { e.preventDefault(); act(e.target.dataset.form, () => forms[e.target.dataset.form]?.(new FormData(e.target), e.target)); });
 root.addEventListener('change', (e) => {
   const { name, value, checked } = e.target;
@@ -537,7 +558,7 @@ makeRoomToType();
 
 document.addEventListener('visibilitychange', () => {
   const step = state.here === 'step' && state.step;
-  if (document.visibilityState !== 'visible') { if (step) step.left ??= Date.now(); sound.stop(); endRecording(); return; }
+  if (document.visibilityState !== 'visible') { if (step) step.left ??= Date.now(); sound.stop(); sound.mayGoOff(); endRecording(); return; }
   // Time spent outside Splot isn't practice
   if (step?.left) { step.begun += Date.now() - step.left; step.left = null; }
   // Yesterday's session doesn't count for today, and neither does its "Listo por hoy"

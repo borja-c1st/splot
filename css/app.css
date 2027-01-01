@@ -356,6 +356,49 @@ body {
   color: var(--quiet);
 }
 
+/* From the tap until the sound is over, also while nothing can be heard yet: the tap has counted.
+   Some iPhones hold up the page until the sound comes, so this is there at once and only fades out. */
+.play-button,
+.button--quiet,
+.button--outline {
+  transition: transform var(--press) var(--ease), color var(--motion) var(--ease), background-color var(--motion) var(--ease), border-color var(--motion) var(--ease), box-shadow var(--motion) var(--ease);
+}
+
+:is(.play-button, .button--quiet, .button--outline)[data-sounding] {
+  transition: transform var(--press) var(--ease);
+}
+
+.play-button:not(.play-button--small)[data-sounding] {
+  box-shadow: inset 0 0 0 var(--s1) var(--action), inset 0 0 0 calc(var(--s1) + var(--line-heavy)) var(--on-action);
+}
+
+:is(.play-button--small, .button--outline.button--compact)[data-sounding] {
+  background-color: var(--action);
+  color: var(--on-action);
+}
+
+.button.button--quiet[data-sounding] {
+  background-color: var(--wash);
+  border-color: var(--action);
+  color: var(--action);
+}
+
+.sound-waves {
+  transition: color var(--motion) var(--ease);
+}
+
+.screen:has([data-sounding]) .sound-waves {
+  transition: none;
+  color: var(--accent);
+  animation: splot-sound calc(6 * var(--motion)) var(--ease) infinite;
+}
+
+@keyframes splot-sound {
+  50% {
+    opacity: .78;
+  }
+}
+
 /* The key is long, so it can be shown while typing it */
 .key-row {
   position: relative;
